@@ -1,0 +1,111 @@
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+<script>
+
+function saveData() {
+    localStorage.setItem("gamesTracker", document.getElementById("board").innerHTML);
+}
+
+function loadData() {
+    const saved = localStorage.getItem("gamesTracker");
+
+    if(saved){
+        document.getElementById("board").innerHTML = saved;
+
+        document.querySelectorAll(".played,.notplayed").forEach(el => {
+            createPlayerSortable(el);
+        });
+
+        createPoolSortable();
+    }
+}
+
+function createPoolSortable() {
+
+    new Sortable(document.getElementById("masterGames"), {
+        group:{
+            name:"games",
+            pull:"clone",
+            put:false
+        },
+        sort:false,
+        animation:150
+    });
+}
+
+function createPlayerSortable(el){
+
+    new Sortable(el,{
+        group:{
+            name:"games",
+            pull:true,
+            put:true
+        },
+        animation:150,
+        onAdd:saveData,
+        onUpdate:saveData,
+        onRemove:saveData
+    });
+}
+
+function addPlayer(){
+
+    const name = document.getElementById("playerName").value.trim();
+    const color = document.getElementById("playerColor").value;
+
+    if(!name) return;
+
+    const player = document.createElement("div");
+
+    player.className = "player";
+
+    player.innerHTML = `
+        <div class="player-header" style="background:${color}">
+            ${name}
+        </div>
+
+        <div class="section">
+            <h3>🟢 Played</h3>
+            <div class="played"></div>
+        </div>
+
+        <div class="section">
+            <h3>🔴 Not Played</h3>
+            <div class="notplayed"></div>
+        </div>
+    `;
+
+    document.getElementById("board").appendChild(player);
+
+    createPlayerSortable(player.querySelector(".played"));
+    createPlayerSortable(player.querySelector(".notplayed"));
+
+    document.getElementById("playerName").value = "";
+
+    saveData();
+}
+
+function filterGames(){
+
+    const q = document.getElementById("search")
+        .value
+        .toLowerCase();
+
+    document.querySelectorAll("#masterGames .game")
+        .forEach(game => {
+
+            game.style.display =
+                game.textContent.toLowerCase().includes(q)
+                ? "block"
+                : "none";
+        });
+}
+
+window.onload = () => {
+
+    createPoolSortable();
+
+    loadData();
+};
+
+</script>
