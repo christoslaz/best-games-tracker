@@ -1,36 +1,205 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Best Games Tracker</title>
+
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+
+<style>
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    background:#121212;
+    color:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+header{
+    background:#1e1e1e;
+    padding:20px;
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+h1{
+    margin-top:0;
+}
+
+.controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+input,button{
+    padding:10px;
+    border:none;
+    border-radius:8px;
+}
+
+button{
+    cursor:pointer;
+}
+
+#board{
+    display:flex;
+    gap:20px;
+    padding:20px;
+    overflow-x:auto;
+}
+
+.pool,
+.player{
+    min-width:320px;
+}
+
+.section{
+    background:#1f1f1f;
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:12px;
+}
+
+.player-header{
+    font-weight:bold;
+    padding:12px;
+    border-radius:12px;
+    margin-bottom:12px;
+}
+
+.played{
+    min-height:220px;
+    border:2px solid #00c853;
+    border-radius:8px;
+    padding:8px;
+}
+
+.notplayed{
+    min-height:220px;
+    border:2px solid #ff5252;
+    border-radius:8px;
+    padding:8px;
+}
+
+.pool-list{
+    min-height:500px;
+}
+
+.game{
+    background:#333;
+    padding:8px 10px;
+    margin:6px 0;
+    border-radius:8px;
+    cursor:grab;
+}
+
+.game:hover{
+    background:#444;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎮 Best Games Tracker</h1>
+
+    <div class="controls">
+        <input id="playerName" placeholder="Player name">
+
+        <input id="playerColor"
+               type="color"
+               value="#4caf50">
+
+        <button onclick="addPlayer()">
+            Add Player
+        </button>
+
+        <input id="search"
+               placeholder="Search games..."
+               onkeyup="filterGames()">
+    </div>
+</header>
+
+<div id="board">
+
+    <div class="pool">
+
+        <div class="section">
+            <h2>Game Pool</h2>
+
+            <div id="masterGames" class="pool-list">
+
+                <div class="game">The Legend of Zelda: Ocarina of Time</div>
+                <div class="game">Tetris</div>
+                <div class="game">Half-Life 2</div>
+                <div class="game">The Last of Us</div>
+                <div class="game">The Legend of Zelda: Breath of the Wild</div>
+                <div class="game">Super Mario 64</div>
+                <div class="game">Resident Evil 4</div>
+                <div class="game">BioShock</div>
+                <div class="game">Skyrim</div>
+                <div class="game">Mass Effect 2</div>
+                <div class="game">Portal</div>
+                <div class="game">Portal 2</div>
+                <div class="game">Chrono Trigger</div>
+                <div class="game">Metal Gear Solid</div>
+                <div class="game">World of Warcraft</div>
+                <div class="game">DOOM</div>
+                <div class="game">Red Dead Redemption</div>
+                <div class="game">Red Dead Redemption 2</div>
+                <div class="game">Grand Theft Auto V</div>
+                <div class="game">Dark Souls</div>
+                <div class="game">Bloodborne</div>
+                <div class="game">Elden Ring</div>
+                <div class="game">Minecraft</div>
+                <div class="game">Journey</div>
+                <div class="game">Silent Hill 2</div>
+                <div class="game">Metroid Prime</div>
+                <div class="game">Halo: Combat Evolved</div>
+                <div class="game">The Witcher 3</div>
+                <div class="game">Shadow of the Colossus</div>
+                <div class="game">Final Fantasy VII</div>
+                <div class="game">Super Mario World</div>
+                <div class="game">Street Fighter II</div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
 
 <script>
 
 function saveData() {
-    localStorage.setItem("gamesTracker", document.getElementById("board").innerHTML);
-}
-
-function loadData() {
-    const saved = localStorage.getItem("gamesTracker");
-
-    if(saved){
-        document.getElementById("board").innerHTML = saved;
-
-        document.querySelectorAll(".played,.notplayed").forEach(el => {
-            createPlayerSortable(el);
-        });
-
-        createPoolSortable();
-    }
+    localStorage.setItem(
+        "gamesTrackerBoard",
+        document.getElementById("board").innerHTML
+    );
 }
 
 function createPoolSortable() {
 
-    new Sortable(document.getElementById("masterGames"), {
-        group:{
-            name:"games",
-            pull:"clone",
-            put:false
-        },
-        sort:false,
-        animation:150
-    });
+    new Sortable(
+        document.getElementById("masterGames"),
+        {
+            group:{
+                name:"games",
+                pull:"clone",
+                put:false
+            },
+            sort:false,
+            animation:150
+        }
+    );
 }
 
 function createPlayerSortable(el){
@@ -42,7 +211,32 @@ function createPlayerSortable(el){
             put:true
         },
         animation:150,
-        onAdd:saveData,
+
+        onAdd:function(evt){
+
+            const target = evt.to;
+
+            const cards =
+                [...target.querySelectorAll(".game")];
+
+            const seen = new Set();
+
+            cards.forEach(card => {
+
+                const title =
+                    card.textContent.trim();
+
+                if(seen.has(title)){
+                    card.remove();
+                }else{
+                    seen.add(title);
+                }
+
+            });
+
+            saveData();
+        },
+
         onUpdate:saveData,
         onRemove:saveData
     });
@@ -50,17 +244,24 @@ function createPlayerSortable(el){
 
 function addPlayer(){
 
-    const name = document.getElementById("playerName").value.trim();
-    const color = document.getElementById("playerColor").value;
+    const name =
+        document.getElementById("playerName")
+        .value.trim();
+
+    const color =
+        document.getElementById("playerColor")
+        .value;
 
     if(!name) return;
 
-    const player = document.createElement("div");
+    const player =
+        document.createElement("div");
 
     player.className = "player";
 
     player.innerHTML = `
-        <div class="player-header" style="background:${color}">
+        <div class="player-header"
+             style="background:${color}">
             ${name}
         </div>
 
@@ -75,37 +276,57 @@ function addPlayer(){
         </div>
     `;
 
-    document.getElementById("board").appendChild(player);
+    document
+        .getElementById("board")
+        .appendChild(player);
 
-    createPlayerSortable(player.querySelector(".played"));
-    createPlayerSortable(player.querySelector(".notplayed"));
+    createPlayerSortable(
+        player.querySelector(".played")
+    );
 
-    document.getElementById("playerName").value = "";
+    createPlayerSortable(
+        player.querySelector(".notplayed")
+    );
+
+    document
+        .getElementById("playerName")
+        .value = "";
 
     saveData();
 }
 
 function filterGames(){
 
-    const q = document.getElementById("search")
+    const q =
+        document
+        .getElementById("search")
         .value
         .toLowerCase();
 
-    document.querySelectorAll("#masterGames .game")
+    document
+        .querySelectorAll("#masterGames .game")
         .forEach(game => {
 
             game.style.display =
-                game.textContent.toLowerCase().includes(q)
+                game.textContent
+                .toLowerCase()
+                .includes(q)
                 ? "block"
                 : "none";
         });
 }
 
-window.onload = () => {
+window.onload = function(){
 
     createPoolSortable();
 
-    loadData();
+    document
+        .querySelectorAll(".played,.notplayed")
+        .forEach(el => createPlayerSortable(el));
 };
 
 </script>
+
+</body>
+</html>
+```
